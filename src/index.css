@@ -1,0 +1,227 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-page: #f5f2ec;
+  --surface-warm: #f0e9e1;
+  --surface-warm-alt: #f0e7dd;
+  --surface-white: #ffffff;
+  --glass-white: rgba(255, 255, 255, 0.6);
+  --glass-white-strong: rgba(255, 255, 255, 0.72);
+  --text-primary: #131d2e;
+  --text-secondary: rgba(19, 29, 46, 0.8);
+  --brand-navy-logo: #082d56;
+  --accent: #ce6837;
+  --accent-tint: rgba(206, 104, 55, 0.14);
+  --accent-bright: #ff7a28;
+  --dark-card: #131d2e;
+  --text-on-dark: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 80px;
+}
+
+/* Typography helpers matching design tokens */
+.heading-h1 {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -1.5px;
+}
+
+@media (min-width: 768px) {
+  .heading-h1 {
+    font-size: 60px;
+    line-height: 66px;
+    letter-spacing: -2.5px;
+  }
+}
+
+.heading-h2 {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -1.2px;
+}
+
+@media (min-width: 768px) {
+  .heading-h2 {
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -2.5px;
+  }
+}
+
+.heading-h2-contact {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -1.2px;
+}
+
+@media (min-width: 768px) {
+  .heading-h2-contact {
+    font-size: 34px;
+    line-height: 40.8px;
+    letter-spacing: -2.5px;
+  }
+}
+
+.glass-panel {
+  background: var(--glass-white);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 40px rgba(19, 29, 46, 0.06);
+}
+
+.glass-panel-strong {
+  background: var(--glass-white-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 40px rgba(19, 29, 46, 0.06);
+}
+
+/* Focus rings on interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Native dialog scroll containment per modern-web-guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(19, 29, 46, 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Form validation after interaction (:user-invalid + fallback) */
+.hw-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  border: 1px solid rgba(19, 29, 46, 0.16);
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: var(--text-primary);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.hw-input:focus {
+  border-color: var(--accent);
+}
+
+.hw-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #c53030;
+  background-color: #fff5f5;
+}
+
+.hw-input:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: flex;
+}
+
+.hw-input:is(:user-valid, .user-valid-fallback) {
+  border-color: rgba(19, 29, 46, 0.28);
+}
+
+.error-msg {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  margin-top: 6px;
+}
+
+/* Seamless marquee ticker with reduced-motion opt-in and hover/manual pause */
+@keyframes hw-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hw-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hw-marquee-track[data-running='true'] {
+    animation: hw-marquee 40s linear infinite;
+  }
+  .hw-marquee-viewport:hover .hw-marquee-track[data-running='true'],
+  .hw-marquee-viewport:focus-within .hw-marquee-track[data-running='true'] {
+    animation-play-state: paused;
+  }
+}
+
+.hw-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
