@@ -4,7 +4,9 @@ export function getLocalAssetUrl(filename: string): string {
   if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
     return `./public/images/${filename}`;
   }
-  return `/images/${filename}`;
+  const base =
+    (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
+  return `${base.endsWith('/') ? base : `${base}/`}images/${filename}`;
 }
 
 export function getRemoteAssetUrl(filename: string): string {

@@ -32,6 +32,7 @@ const jsResult = await esbuild({
   },
   define: {
     'process.env.NODE_ENV': '"production"',
+    'import.meta.env': '{}',
   },
 });
 

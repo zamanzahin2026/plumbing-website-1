@@ -154,6 +154,7 @@ interface PrimaryButtonProps {
   className?: string;
   type?: 'button' | 'submit';
   fullWidth?: boolean;
+  disabled?: boolean;
 }
 
 export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
@@ -164,6 +165,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   className = '',
   type = 'button',
   fullWidth = false,
+  disabled = false,
 }) => {
   const inner = (
     <>
@@ -179,7 +181,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 
   const baseClasses = `group inline-flex items-center ${
     fullWidth ? 'w-full justify-between' : 'justify-center gap-3'
-  } rounded-[10px] bg-accent hover:bg-[#b8582a] text-white font-heading font-medium text-[14px] pl-4 pr-2 py-2 min-h-[44px] shadow-soft transition-all duration-[250ms] ease-out hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${className}`;
+  } rounded-[10px] bg-accent hover:bg-[#b8582a] disabled:opacity-60 disabled:pointer-events-none text-white font-heading font-medium text-[14px] pl-4 pr-2 py-2 min-h-[44px] shadow-soft transition-all duration-[250ms] ease-out hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${className}`;
 
   if (href) {
     return (
@@ -195,7 +197,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   }
 
   return (
-    <button type={type} onClick={onClick} className={baseClasses}>
+    <button type={type} onClick={onClick} disabled={disabled} className={baseClasses}>
       {inner}
     </button>
   );

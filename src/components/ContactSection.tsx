@@ -2,11 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
 import { CONTACT_DATA } from '../data/siteData';
+import { supabase } from '../lib/supabase';
 import { EyebrowBadge, PrimaryButton, Reveal } from './ui/Primitives';
 
 export const ContactSection: React.FC = () => {
   const formRef = useRef<HTMLFormElement | null>(null);
   const prefersReduced = useReducedMotion();
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [liveMessage, setLiveMessage] = useState('');
 
@@ -147,9 +150,10 @@ export const ContactSection: React.FC = () => {
     };
   }, [submitted]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
+    setSubmitError(null);
 
     if (!form.checkValidity()) {
       const controls = form.querySelectorAll<
@@ -171,8 +175,34 @@ export const ContactSection: React.FC = () => {
       return;
     }
 
-    setSubmitted(true);
-    setLiveMessage('Thank you! Your plumbing service request has been submitted.');
+    const formData = new FormData(form);
+    setSubmitting(true);
+
+    try {
+      const { error } = await supabase.from('contact_requests').insert([
+        {
+          full_name: String(formData.get('fullName') ?? '').trim(),
+          phone: String(formData.get('phone') ?? '').trim(),
+          email: String(formData.get('email') ?? '').trim(),
+          service_needed: String(formData.get('service') ?? '').trim(),
+          message: String(formData.get('message') ?? '').trim(),
+        },
+      ]);
+
+      if (error) {
+        throw error;
+      }
+
+      setSubmitted(true);
+      setLiveMessage('Thank you! Your plumbing service request has been submitted.');
+    } catch {
+      const errMsg =
+        'Unable to send your request right now. Please try again or call (123) 456-7890.';
+      setSubmitError(errMsg);
+      setLiveMessage(errMsg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -441,8 +471,23 @@ export const ContactSection: React.FC = () => {
                       </div>
                     </div>
 
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className="flex items-center gap-2 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-800"
+                      >
+                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
+
                     <div className="pt-2">
-                      <PrimaryButton label="Submit" type="submit" fullWidth />
+                      <PrimaryButton
+                        label={submitting ? 'Submitting...' : 'Submit'}
+                        type="submit"
+                        disabled={submitting}
+                        fullWidth
+                      />
                     </div>
                   </form>
                 )}
